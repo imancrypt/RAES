@@ -1,5 +1,5 @@
 
-```markdown
+```
 # 🔐 RAES-256: Riemann-AES Hybrid Encryption Library
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -35,7 +35,7 @@ RAES-256 hibrid model üzərində qurulub:
 3.  **HKDF-SHA256:** `Seed` + `Riemann Salt` -> **HKDF** -> 256-bitlik AES Açıarı.
 4.  **Şifrələmə:** Mesaj **AES-256-GCM** ilə şifrələnir və 16 baytlıq `Tag` (Autentifikasiya etiketi) yaradılır.
 
-```mermaid
+```
 graph LR
     A[Seed /dev/urandom] --> B(Riemann Expander);
     B --> C{Salt};
