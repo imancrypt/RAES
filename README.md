@@ -1,4 +1,4 @@
-#  RAES-256: Riemann-AES Hybrid Encryption Library
+# 🔐 RAES-256: Riemann-AES Hybrid Encryption Library
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Language: C99](https://img.shields.io/badge/Language-C99-blue.svg)](https://en.wikipedia.org/wiki/C99)
@@ -11,11 +11,11 @@ Layihə **C99** dilində yazılmış yüksək sürətli nüvəyə və rahat isti
 
 ---
 
-##  Əsas Xüsusiyyətlər
+## 🌟 Əsas Xüsusiyyətlər
 
-*   **🧮 Unikal Entropiya Mühərriki:** Riemann Zeta funksiyasının ilk qeyri-trivial sıfırları və kvadrat diskriminant düsturları əsasında yaradılmış xüsusi entropiya genişləndirici.
-*   ** Sənaye Standartı Şifrələmə:** NIST tərəfindən təsdiqlənmiş **AES-256-GCM** (Galois/Counter Mode) alqoritmi.
-*   ** Güclü Açar Törətmə (KDF):** Açarlar birbaşa toxumdan deyil, **HKDF-SHA256** (HMAC-based Key Derivation Function) vasitəsilə törədilir. Riemann çıxışı burada "Salt" kimi istifadə olunur.
+*   ** Unikal Entropiya Mühərriki:** Riemann Zeta funksiyasının ilk qeyri-trivial sıfırları və kvadrat diskriminant düsturları əsasında yaradılmış xüsusi entropiya genişləndirici.
+*   **🛡️ Sənaye Standartı Şifrələmə:** NIST tərəfindən təsdiqlənmiş **AES-256-GCM** (Galois/Counter Mode) alqoritmi.
+*   **🔑 Güclü Açar Törətmə (KDF):** Açarlar birbaşa toxumdan deyil, **HKDF-SHA256** (HMAC-based Key Derivation Function) vasitəsilə törədilir. Riemann çıxışı burada "Salt" kimi istifadə olunur.
 *   **🐍 Python İnteqrasiyası:** `ctypes` vasitəsilə tam inteqrasiya olunmuş Python modulu. Sadə API ilə şifrələmə/deşifrələmə.
 *   **⚡ Yüksək Performans:** SIMD instrukciyaları (AVX/SSE) və optimallaşdırılmış C kodu.
 *   **🧹 Yaddaş Təhlükəsizliyi:** Həssas verilənlər (açarlar, plaintext) istifadədən sonra `OPENSSL_cleanse` ilə yaddaşdan silinir.
@@ -43,8 +43,6 @@ graph LR
     F[Plaintext] --> G[AES-256-GCM];
     E --> G;
     G --> H[Ciphertext + Tag];
-
----
 
 ## 🚀 Quraşdırma və İstifadə
 
