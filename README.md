@@ -13,7 +13,7 @@ Layihə **C99** dilində yazılmış yüksək sürətli nüvəyə və rahat isti
 
 ## 🌟 Əsas Xüsusiyyətlər
 
-*   ** Unikal Entropiya Mühərriki:** Riemann Zeta funksiyasının ilk qeyri-trivial sıfırları və kvadrat diskriminant düsturları əsasında yaradılmış xüsusi entropiya genişləndirici.
+*   **Unikal Entropiya Mühərriki:** Riemann Zeta funksiyasının ilk qeyri-trivial sıfırları və kvadrat diskriminant düsturları əsasında yaradılmış xüsusi entropiya genişləndirici.
 *   **🛡️ Sənaye Standartı Şifrələmə:** NIST tərəfindən təsdiqlənmiş **AES-256-GCM** (Galois/Counter Mode) alqoritmi.
 *   **🔑 Güclü Açar Törətmə (KDF):** Açarlar birbaşa toxumdan deyil, **HKDF-SHA256** (HMAC-based Key Derivation Function) vasitəsilə törədilir. Riemann çıxışı burada "Salt" kimi istifadə olunur.
 *   **🐍 Python İnteqrasiyası:** `ctypes` vasitəsilə tam inteqrasiya olunmuş Python modulu. Sadə API ilə şifrələmə/deşifrələmə.
@@ -21,8 +21,7 @@ Layihə **C99** dilində yazılmış yüksək sürətli nüvəyə və rahat isti
 *   **🧹 Yaddaş Təhlükəsizliyi:** Həssas verilənlər (açarlar, plaintext) istifadədən sonra `OPENSSL_cleanse` ilə yaddaşdan silinir.
 *   **✅ Autentifikasiya:** GCM rejimi sayəsində hər mesajın bütövlüyü (Integrity) və həqiqiliyi (Authenticity) avtomatik yoxlanılır.
 
----
-
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ## 🏗️ Arxitektura
 
 RAES-256 hibrid model üzərində qurulub:
@@ -43,14 +42,14 @@ graph LR
     F[Plaintext] --> G[AES-256-GCM];
     E --> G;
     G --> H[Ciphertext + Tag];
-
+```
 ## 🚀 Quraşdırma və İstifadə
 
 ### Tələblər
-*   GCC Compiler (v9.0+)
-*   OpenSSL Development Libraries (`libssl-dev`)
-*   Python 3.x
-*   Make utility
+**GCC Compiler (v9.0+)**
+***OpenSSL Development Libraries (`libssl-dev`)***
+***Python 3.x***
+***Make utility***
 
 ### 1. Kitabxananı Yığmaq (Build)
 
@@ -61,7 +60,7 @@ git clone https://github.com/USERNAME/RAES-256.git
 cd RAES-256
 make
 ```
-Bu əmr `libraes.so` (dinamik kitabxana) və `test_app` (nümunə proqram) yaradacaq.
+Bu əmr "libraes.so" (dinamik kitabxana) və "test_app" (nümunə proqram) yaradacaq.
 
 > **Qeyd:** Əgər `libraes.so` tapılmadı xətası alırsınızsa, aşağıdakı əmri işlədin:
 > ```bash
@@ -160,7 +159,7 @@ Layihə aşağıdakı testlərdən uğurla keçib:
 Bu layihə **MIT License** altında yayımlanır. İstənilən şəxs bu kodu istifadə edə, dəyişdirə və paylaşa bilər.
 
 ---
-[Bu layihəni GitHub-da ulduzlayın ⭐](https://github.com/USERNAME/RAES-256)
+[Bu layihəni GitHub-da ulduzlayın ⭐](https://github.com/imancrypt/RAES)
 ---
 *Made with ❤️ and Mathematics.*
 ```
