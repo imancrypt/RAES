@@ -1,0 +1,14 @@
+"""RAES ortak sabitleri (Python ve C katmanları aynı değerleri kullanır)."""
+
+KEY_SIZE = 32
+NONCE_SIZE = 12
+COMMIT_SIZE = 32
+TAG_GCM = 16
+TAG_HMAC = 32
+MAGIC_SIZE = 5
+
+OVERHEAD_V6 = MAGIC_SIZE + COMMIT_SIZE + NONCE_SIZE + TAG_GCM   # 65
+OVERHEAD_R = MAGIC_SIZE + COMMIT_SIZE + NONCE_SIZE + TAG_HMAC   # 81
+
+MAX_MESSAGES = 1 << 32
+MAX_BYTES = 1 << 38
