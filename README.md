@@ -1,167 +1,167 @@
 # 🔐 RAES-256: Riemann-AES Hybrid Encryption Library
-***DİSCLAİMER*** Bu Proje Yalnız Eğitimsel/Deneysel amaçlıdır.Gerçek Sistemlerde Kullanılamaz!
 
+***DİSCLAIMER*** Bu proje yalnızca **eğitimsel/deneysel** amaçlıdır. Gerçek
+sistemlerde (bankacılık, askeri, tıbbi) kullanılamaz. "Tam güvenlik" iddiası
+yoktur; güvenlik, varsayımlara ve kullanım sınırlarına bağlıdır.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Language: C99](https://img.shields.io/badge/Language-C99-blue.svg)](https://en.wikipedia.org/wiki/C99)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Language: C11 + OpenSSL 3](https://img.shields.io/badge/Language-C11%20%2B%20OpenSSL%203-blue.svg)](https://www.openssl.org/)
 [![Language: Python 3](https://img.shields.io/badge/Language-Python_3-green.svg)](https://www.python.org/)
-[![Security: AES-256-GCM](https://img.shields.io/badge/Security-AES--256--GCM-red.svg)](https://en.wikipedia.org/wiki/Galois/Counter_Mode)
+[![AEAD: AES-256-GCM-SIV](https://img.shields.io/badge/AEAD-AES--256--GCM--SIV-red.svg)](https://www.rfc-editor.org/rfc/rfc8452)
+[![Riemann: RKSS-256](https://img.shields.io/badge/Riemann-RKSS--256-purple.svg)](docs/README_V6.md)
 
-**RAES-256** (Riemann-AES Hybrid Engine) — riyazi yaradıcılıq və sənaye standartlarını birləşdirən yüksək performanslı kriptoqrafik kitabxanadır. Bu layihə **Riemann Zeta funksiyasının** kritik simmetriya xassələrindən istifadə edərək unikal entropiya yaradır və onu **AES-256-GCM** ilə birləşdirərək maksimum təhlükəsizlik təmin edir.
+**RAES-256**, iki bağımsız AEAD sunan production düzeninde bir kripto kütüphanesidir:
 
-Layihə **C99** dilində yazılmış yüksək sürətli nüvəyə və rahat istifadə üçün **Python 3** wrapper-ına malikdir.
+| Backend | Yapı | Kısa ad |
+|---|---|---|
+| **v6** | RFC 8452 AES-256-GCM-SIV + HKDF-SHA256 + key commitment + AAD | `raes6_*` |
+| **RAES-R** | Riemann RKSS-256-CTR + HMAC-SHA256 + key commitment + AAD | `raesr_*` |
+
+Her iki modda da 256-bit anahtar OS CSPRNG'den (`RAND_bytes`) gelir;
+kullanıcı `seed` yalnızca HKDF etiketidir, entropi kaynağı değildir.
 
 ---
 
 ## 🌟 Əsas Xüsusiyyətlər
 
-*   **Unikal Entropiya Mühərriki:** Riemann Zeta funksiyasının ilk qeyri-trivial sıfırları və kvadrat diskriminant düsturları əsasında yaradılmış xüsusi entropiya genişləndirici.
-*   **🛡️ Sənaye Standartı Şifrələmə:** NIST tərəfindən təsdiqlənmiş **AES-256-GCM** (Galois/Counter Mode) alqoritmi.
-*   **🔑 Güclü Açar Törətmə (KDF):** Açarlar birbaşa toxumdan deyil, **HKDF-SHA256** (HMAC-based Key Derivation Function) vasitəsilə törədilir. Riemann çıxışı burada "Salt" kimi istifadə olunur.
-*   **🐍 Python İnteqrasiyası:** `ctypes` vasitəsilə tam inteqrasiya olunmuş Python modulu. Sadə API ilə şifrələmə/deşifrələmə.
-*   **⚡ Yüksək Performans:** SIMD instrukciyaları (AVX/SSE) və optimallaşdırılmış C kodu.
-*   **🧹 Yaddaş Təhlükəsizliyi:** Həssas verilənlər (açarlar, plaintext) istifadədən sonra `OPENSSL_cleanse` ilə yaddaşdan silinir.
-*   **✅ Autentifikasiya:** GCM rejimi sayəsində hər mesajın bütövlüyü (Integrity) və həqiqiliyi (Authenticity) avtomatik yoxlanılır.
+- **🧬 Riemann simetrisi korundu:** RKSS-256 v3 blok şifresi (16 tur,
+  `s ↔ 1−s` ayna simetrisi, `x³ mod 257` S-box, `<<3` rotasyon). v2'deki
+  bayt-7 diffuziyon hatası düzeltildi.
+- **🛡️ Standart AEAD:** v6, RFC 8452 AES-256-GCM-SIV kullanır; nonce
+  tekrarında AES-GCM gibi felaketle çökmez.
+- **🔑 Açar törətmə:** HKDF-SHA256 (RFC 5869), rastgele 32B salt + 32B IKM.
+- **🔐 Key commitment:** `HMAC(K, label)` ciphertext başında; şifre çözmeden
+  önce constant-time doğrulanır (partitioning oracle'a karşı).
+- **📦 AAD + bütçe:** Başlık (magic/commit/nonce) AAD'ye bağlı; anahtar başına
+  2³² mesaj / 2³⁸ bayt, aşımda otomatik rekey.
+- **⚡ Performans:** Tur anahtarları önhesaplanır, S-box LUT, PCLMULQDQ +
+  Montgomery POLYVAL, 64 blokluk CTR batching, `-O3 -march=native`.
+- **🧹 Yaddaş təhlükəsizliyi:** Hassas tamponlar `OPENSSL_cleanse` ile silinir.
+- **🐍 Python paketi:** `pip install -e .` veya `PYTHONPATH=src` ile kullanılır.
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+---
+
 ## 🏗️ Arxitektura
-
-RAES-256 hibrid model üzərində qurulub:
-
-1.  **Toxum (Seed):** Sistemdən (`/dev/urandom`) və ya istifadəçidən alınan 64-bitlik təsadüfi ədəd.
-2.  **Riemann Genişləndirməsi:** Toxum Riemann sabitləri və riyazi düsturlarla işlənərək unikal 64 baytlıq "Salt" yaradır.
-    *   *Düstur:* $Disc = |b^2 - 4ac|$ (burada $a, b, c$ Riemann simmetriyası ilə törədilir).
-3.  **HKDF-SHA256:** `Seed` + `Riemann Salt` -> **HKDF** -> 256-bitlik AES Açıarı.
-4.  **Şifrələmə:** Mesaj **AES-256-GCM** ilə şifrələnir və 16 baytlıq `Tag` (Autentifikasiya etiketi) yaradılır.
 
 ```mermaid
 graph LR
-    A[Seed /dev/urandom] --> B(Riemann Expander);
-    B --> C{Salt};
-    A --> D[HKDF-SHA256];
-    C --> D;
-    D --> E[AES-256 Key];
-    F[Plaintext] --> G[AES-256-GCM];
-    E --> G;
-    G --> H[Ciphertext + Tag];
+    A[OS CSPRNG / RAND_bytes] --> B[HKDF-SHA256]
+    B --> K[256-bit anahtar + MAC/commit anahtarları]
+    K --> V6[AES-256-GCM-SIV\nRFC 8452]
+    K --> RK[RKSS-256-CTR v3]
+    RK --> HMAC[HMAC-SHA256 encrypt-then-MAC]
+    V6 --> C1[RAES6 blob]
+    HMAC --> C2[RAESR blob]
 ```
+
+Production düzeni:
+
+```
+include/raes/   → public C header'lar
+src/native/     → C kaynakları
+src/raes/       → Python paketi (api / bindings / constants / v6)
+lib/            → make çıktısı (.so), git'e girmez
+build/          → make çıktısı (.o), git'e girmez
+docs/           → güvenlik ve kanıt dokümanları
+```
+
+Bağlantı: `Makefile` → `src/native/*.c + include/raes/*.h` → `lib/*.so` →
+`src/raes/bindings.py` → `src/raes/api.py` → kullanıcı.
+
+---
+
 ## 🚀 Quraşdırma və İstifadə
 
 ### Tələblər
-**GCC Compiler (v9.0+)**
-***OpenSSL Development Libraries (`libssl-dev`)***
-***Python 3.x***
-***Make utility***
 
-### 1. Kitabxananı Yığmaq (Build)
+- GCC 9+ (C11 + OpenSSL 3 başlıkları)
+- OpenSSL development (`libssl-dev`)
+- Python 3.10+
+- `make`, `cryptography>=43`
 
-Layihə qovluğuna daxil olun və `make` əmrini icra edin:
+### 1. Derleme
 
 ```bash
-git clone https://github.com/USERNAME/RAES-256.git
-cd RAES-256
-make
+python3 -m pip install -r requirements.txt
+make                       # lib/libraes_v6.so + lib/libraesr.so
+make install-dev           # opsiyonel: pip install -e .
 ```
-Bu əmr "libraes.so" (dinamik kitabxana) və "test_app" (nümunə proqram) yaradacaq.
 
-> **Qeyd:** Əgər `libraes.so` tapılmadı xətası alırsınızsa, aşağıdakı əmri işlədin:
-> ```bash
-> export LD_LIBRARY_PATH=.:$LD_LIBRARY_PATH
-> ```
+Package kurulu değilse `PYTHONPATH=src` kullanılabilir. C kütüphaneleri
+`RAES_LIB_DIR` ortam değişkeniyle de gösterilebilir.
 
-### 2. C Dilində İstifadə
+### 2. Python istifadəsi
 
-`main.c` faylında nümunə var. Sadəcə `raes_lib.h` başlıq faylını daxil edin:
+```python
+from raes import RAES
+
+c = RAES()                       # varsayılan: Riemann (RAES-R), C/ctypes
+blob = c.encrypt("Salam Dünya!", "metadata")
+print(c.decrypt(blob, "metadata"))
+
+v6 = RAES(backend="v6")          # RFC 8452 AES-GCM-SIV
+b2 = v6.encrypt(b"mesaj", b"aad")
+print(v6.decrypt(b2, b"aad"))
+```
+
+Context durumludur: gönderen ve alıcı **aynı sırayla** `encrypt`/`decrypt`
+çağırmalıdır (rekey senkronu için).
+
+### 3. C istifadəsi
 
 ```c
-#include "raes_lib.h"
-#include <stdio.h>
+#include <stdint.h>
+#include "raes/raes_v6.h"     /* -Iinclude */
 
-int main() {
-    uint8_t key[32], iv[12], tag[16];
-    uint8_t ciphertext[100], plaintext[100];
-    
-    // 1. Açar yarat (Riemann + HKDF)
-    raes_generate_key(123456789, key);
-    
-    // 2. Şifrələ
-    const char *msg = "Salam Dünya!";
-    int len = raes_encrypt((uint8_t*)msg, 12, key, iv, ciphertext, tag);
-    
-    // 3. Deşifrələ
-    int dec_len = raes_decrypt(ciphertext, len, key, iv, tag, plaintext);
-    
-    printf("Mesaj: %s\n", plaintext);
-    return 0;
-}
+uint8_t key[32], out[128];
+size_t n = 0;
+RAES6_CTX ctx;
+
+raes6_generate_key(0, key);
+raes6_ctx_init(&ctx, key);
+raes6_ctx_encrypt(&ctx, (const uint8_t *)"Salam Dünya!", 12,
+                  NULL, 0, out, &n);
+/* raes6_ctx_decrypt(...) ile doğrulanarak çözülür */
 ```
 
 Kompilyasiya:
+
 ```bash
-gcc main.c -L. -lraes -lcrypto -lm -o app
-./app
+gcc app.c -Iinclude -Llib -lraes_v6 -lcrypto -Wl,-rpath,'$ORIGIN/lib' -o app
 ```
 
-### 3. Python Dilində İstifadə
-
-Python skriptinizdə `raes_python.py` modulunu idxal edin:
-
-```python
-from raes_python import RAESCipher
-
-# Obekt yarat (toxum ilə və ya avtomatik)
-cipher = RAESCipher(seed=999999)
-
-message = "Bu mesaj Riemann simmetriyası ilə qorunur."
-
-# Şifrələ
-ct, iv, tag = cipher.encrypt(message)
-print(f"Şifrəli: {ct.hex()}")
-
-# Deşifrələ
-try:
-    original = cipher.decrypt(ct, iv, tag)
-    print(f"Açıldı: {original}")
-except Exception as e:
-    print(f"Xəta: {e}")
-```
-
-İşə salma:
-```bash
-python3 raes_python.py
-```
+RAES-R için `raes/raes_riemann.h`, `raesr_*` API'si ve `-lraesr` kullanılır.
 
 ---
 
-## 🧪 Test Nəticələri
+## 🧪 Test və ölçümlər
 
-Layihə aşağıdakı testlərdən uğurla keçib:
-
-| Test | Nəticə | Təsvir |
-| :--- | :---: | :--- |
-| **Avalanche Effect** | ✅ Keçdi | 1 bit dəyişiklik ~50% çıxış dəyişikliyi yaradır. |
-| **Bit Distribution** | ✅ Keçdi | Chi-square testi təsadüfi paylanmanı təsdiqləyir. |
-| **Timing Attack** | ✅ Keçdi | Constant-time əməliyyatlar təmin edilir. |
-| **Integrity Check** | ✅ Keçdi | Tag dəyişdirildikdə deşifrələmə uğursuz olur. |
-| **Cross-Language** | ✅ Keçdi | C və Python arasında mükəmməl uyğunluq. |
+Test dosyaları production deposundan kaldırıldı. Geliştirme sırasında elde
+edilen gerçek ölçümler `docs/SECURITY_RESEARCH.md` ve `docs/RAES_R_PROOF.md`
+içinde saklanır (RFC 8452 vektörleri, 100/100 çapraz doğrulama, SAC/BIC/
+diferansiyel/lineer/entropi sonuçları, ASan/UBSan fuzz).
 
 ---
 
-## ️ Təhlükəsizlik Qeydləri
+## ⚠️ Təhlükəsizlik Qeydləri
 
-*   Bu layihə **təhsil, tədqiqat və eksperimental** məqsədlər üçün nəzərdə tutulub.
-*   **Riemann Mühərriki:** Riemann hissəsi entropiya mənbəyi kimi istifadə olunur, lakin əsas təhlükəsizlik **HKDF** və **AES-256-GCM** standartlarına əsaslanır.
-*   Real prodakşn (bank, hərbi, tibbi) mühitlərində istifadə etməzdən əvvəl əlavə peşəkar kriptoqrafik audit tövsiyə olunur.
-*   Heç vaxt eyni `Key` + `IV` cütünü iki dəfə istifadə etməyin (GCM rejimi üçün vacibdir).
+- **Tam güvenlik kanıtı yoktur.** v6, yayınlanmış RFC 8452 ve
+  Bellare–Namprempre encrypt-then-MAC indirgemesiyle koşullu güvenlidir.
+- **RKSS-256** için bağımsız kriptanalitik güvenlik kanıtı yoktur; HMAC
+  bütünlük sağlar ama blok şifresinin PRP olduğu varsayılır.
+- Yan kanal (dudect/ctgrind) ve NIST SP 800-90B entropi değerlendirmesi
+  yapılmadı.
+- Aynı `Key + Nonce` çiftini tekrar kullanmayın.
+- v4/v5 formatlarıyla uyumluluk yoktur; eski veri yeniden şifrelenmelidir.
 
 ---
 
 ## 📜 Lisenziya
 
-Bu layihə **MIT License** altında yayımlanır. İstənilən şəxs bu kodu istifadə edə, dəyişdirə və paylaşa bilər.
+MIT — bkz. [LICENSE](LICENSE).
 
 ---
-[Bu layihəni GitHub-da ulduzlayın ⭐](https://github.com/imancrypt/RAES)
----
+
+⭐ [GitHub: imancrypt/RAES](https://github.com/imancrypt/RAES)
+
 *Made with ❤️ and Mathematics.*
-```
