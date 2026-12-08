@@ -10,6 +10,7 @@ yoktur; güvenlik, varsayımlara ve kullanım sınırlarına bağlıdır.
 [![AEAD: AES-256-GCM-SIV](https://img.shields.io/badge/AEAD-AES--256--GCM--SIV-red.svg)](https://www.rfc-editor.org/rfc/rfc8452)
 [![Riemann: RKSS-256](https://img.shields.io/badge/Riemann-RKSS--256-purple.svg)](docs/README_V6.md)
 [![Binaries: Linux / macOS / Windows](https://img.shields.io/badge/Binaries-Linux%20%7C%20macOS%20%7C%20Windows-orange.svg)](docs/BINARIES.md)
+[![Release: v6.0.0](https://img.shields.io/badge/Release-v6.0.0-brightgreen.svg)](https://github.com/imancrypt/RAES/releases/tag/v6.0.0)
 
 **RAES-256**, iki bağımsız AEAD sunan production düzeninde bir kripto kütüphanesidir:
 
