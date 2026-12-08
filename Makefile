@@ -1,19 +1,40 @@
-CC = gcc
-CFLAGS = -fPIC -O3 -Wall -Wextra
-LIBS = -lcrypto -lm
+CC        = gcc
+CPPFLAGS  = -Iinclude
+CFLAGS    = -O3 -march=native -funroll-loops -fPIC -Wall -Wextra -Wpedantic \
+            -fstack-protector-strong -D_FORTIFY_SOURCE=2
+LIBS      = -lcrypto
+LDFLAGS   = -Wl,-z,relro,-z,now
 
-all: libraes.so test_app
+BUILDDIR  = build
+LIBDIR    = lib
+PYDIR     = src
 
-libraes.so: raes_lib.o
-	$(CC) -shared -o $@ $^ $(LIBS)
+.PHONY: all clean install-dev
 
-raes_lib.o: raes_lib.c raes_lib.h
-	$(CC) $(CFLAGS) -c $< -o $@
+all: $(LIBDIR)/libraes_v6.so $(LIBDIR)/libraesr.so
 
-test_app: main.c libraes.so
-	$(CC) $(CFLAGS) $< -L. -lraes $(LIBS) -o $@
+$(BUILDDIR) $(LIBDIR):
+	mkdir -p $@
+
+$(BUILDDIR)/raes_gcmsiv.o: src/native/raes_gcmsiv.c include/raes/raes_gcmsiv.h | $(BUILDDIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(BUILDDIR)/raes_v6.o: src/native/raes_v6.c include/raes/raes_v6.h include/raes/raes_gcmsiv.h | $(BUILDDIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(BUILDDIR)/raes_riemann.o: src/native/raes_riemann.c include/raes/raes_riemann.h | $(BUILDDIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
+
+$(LIBDIR)/libraes_v6.so: $(BUILDDIR)/raes_v6.o $(BUILDDIR)/raes_gcmsiv.o | $(LIBDIR)
+	$(CC) -shared -o $@ $^ $(LDFLAGS) $(LIBS)
+
+$(LIBDIR)/libraesr.so: $(BUILDDIR)/raes_riemann.o | $(LIBDIR)
+	$(CC) -shared -o $@ $^ $(LDFLAGS) $(LIBS)
+
+install-dev:
+	python3 -m pip install -e .
 
 clean:
-	rm -f *.o *.so test_app
-
-.PHONY: all clean
+	rm -rf $(BUILDDIR) $(LIBDIR)
+	find $(PYDIR) -type d -name __pycache__ -prune -exec rm -rf {} +
+	rm -rf *.egg-info
