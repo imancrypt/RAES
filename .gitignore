@@ -1,0 +1,21 @@
+# C derleme çıktıları
+build/
+lib/
+*.o
+*.so
+*.a
+
+# PyInstaller / binary çıktıları
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Editör / OS
+.vscode/
+.idea/
+.DS_Store

@@ -1,0 +1,3 @@
+# v6 Python backend'i (AES-GCM-SIV) için gerekli tek harici bağımlılık.
+# 43+ sürüm AESGCMSIV sınıfını içerir; 47.0.0 ile test edildi.
+cryptography>=43

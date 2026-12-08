@@ -1,0 +1,54 @@
+name: binaries
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: raes-linux-amd64
+            exe: dist/raes
+          - os: macos-latest
+            artifact: raes-macos-arm64
+            exe: dist/raes
+          - os: windows-latest
+            artifact: raes-windows-amd64.exe
+            exe: dist/raes.exe
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Build Linux/macOS binary
+        if: runner.os != 'Windows'
+        run: python -m PyInstaller --onefile --clean --name raes --paths src src/raes_cli.py
+
+      - name: Build Windows binary
+        if: runner.os == 'Windows'
+        run: python -m PyInstaller --onefile --clean --name raes --paths src src\raes_cli.py
+
+      - name: Rename artifact
+        shell: bash
+        run: mv "${{ matrix.exe }}" "dist/${{ matrix.artifact }}"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}

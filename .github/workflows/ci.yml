@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install OpenSSL development headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev
+
+      - name: Build native libraries
+        run: make
+
+      - name: Verify Python package wiring
+        env:
+          PYTHONPATH: src
+        run: |
+          python3 -c "from raes import RAES; c = RAES(); assert c.decrypt(c.encrypt('ci')) == b'ci'; print('RAES build + import OK')"
+
+      - name: Clean
+        if: always()
+        run: make clean
