@@ -19,3 +19,8 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+# Yerel anahtar dosyalari (otomatik commit'e girmesin)
+pskey*.txt
+*.pem
+*.key
