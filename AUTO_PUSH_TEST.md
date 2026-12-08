@@ -1,1 +1,0 @@
-otomatik test dosyasi
